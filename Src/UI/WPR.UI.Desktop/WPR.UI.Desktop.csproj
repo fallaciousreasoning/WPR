@@ -56,4 +56,7 @@
 	</ItemGroup>
 	<Copy SourceFiles="@(_CopyItems)" DestinationFolder="$(OutputPath)\Database\%(RecursiveDir)" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" />
   </Target>
+  <Target Name="BuildAndCopyFnaNativeLibs" AfterTargets="Build" Condition="'$(OS)' != 'Windows_NT'">
+    <Exec Command="bash &quot;$(SolutionDir)Scripts/build-fna-native-linux.sh&quot; &quot;$(OutputPath.TrimEnd('\').TrimEnd('/'))&quot;" />
+  </Target>
 </Project>

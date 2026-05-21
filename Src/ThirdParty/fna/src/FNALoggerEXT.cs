@@ -96,8 +96,12 @@ namespace Microsoft.Xna.Framework
 		{
 			string err = UTF8_ToManaged(msg);
 			LogError(err);
-			Debug.WriteLine("FNA3DLogError ex.: " + msg);
+			Debug.WriteLine("FNA3DLogError: " + err);
+#if LINUX_DESKTOP
+			/* Mesa reports recoverable GL issues via KHR_debug; throwing here kills WPR. */
+#else
 			throw new InvalidOperationException(err);
+#endif
 		}
 
 		private static unsafe string UTF8_ToManaged(IntPtr s)

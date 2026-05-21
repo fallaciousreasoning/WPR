@@ -15,6 +15,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using WPR.XnaCompability;
+using SDL2;
 
 namespace WPR
 {
@@ -113,6 +114,11 @@ namespace WPR
             Assembly assem = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(folderPath, AssemblyNameStandardization.Process(app.Assembly)));
 
             Directory.SetCurrentDirectory(folderPath);
+
+#if LINUX_DESKTOP
+            Environment.SetEnvironmentVariable("FNA3D_FORCE_DRIVER", "Vulkan");
+            SDL.SDL_SetHint("FNA3D_FORCE_DRIVER", "Vulkan");
+#endif
 
             // Instatiate
             Type? mainType = assem.GetType(app.EntryPoint);

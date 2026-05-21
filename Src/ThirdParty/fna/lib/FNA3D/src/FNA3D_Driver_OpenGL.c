@@ -5352,6 +5352,25 @@ static const char *debugSeverityStr[] = {
 	"GL_DEBUG_SEVERITY_NOTIFICATION"
 };
 
+static const char *OPENGL_SafeDebugString(
+	const char **table,
+	size_t tableCount,
+	GLenum value,
+	GLenum baseValue
+) {
+	size_t index;
+	if (value < baseValue)
+	{
+		return "UNKNOWN";
+	}
+	index = (size_t) (value - baseValue);
+	if (index >= tableCount)
+	{
+		return "UNKNOWN";
+	}
+	return table[index];
+}
+
 static void GLAPIENTRY DebugCall(
 	GLenum source,
 	GLenum type,
@@ -5361,14 +5380,33 @@ static void GLAPIENTRY DebugCall(
 	const GLchar *message,
 	const void *userParam
 ) {
+	const char *sourceStr = OPENGL_SafeDebugString(
+		debugSourceStr,
+		SDL_arraysize(debugSourceStr),
+		source,
+		GL_DEBUG_SOURCE_API
+	);
+	const char *typeStr = OPENGL_SafeDebugString(
+		debugTypeStr,
+		SDL_arraysize(debugTypeStr),
+		type,
+		GL_DEBUG_TYPE_ERROR
+	);
+	const char *severityStr = OPENGL_SafeDebugString(
+		debugSeverityStr,
+		SDL_arraysize(debugSeverityStr),
+		severity,
+		GL_DEBUG_SEVERITY_HIGH
+	);
+
 	if (type == GL_DEBUG_TYPE_ERROR)
 	{
 		FNA3D_LogError(
 			"%s\n\tSource: %s\n\tType: %s\n\tSeverity: %s",
 			message,
-			debugSourceStr[source - GL_DEBUG_SOURCE_API],
-			debugTypeStr[type - GL_DEBUG_TYPE_ERROR],
-			debugSeverityStr[severity - GL_DEBUG_SEVERITY_HIGH]
+			sourceStr,
+			typeStr,
+			severityStr
 		);
 	}
 	else
@@ -5376,9 +5414,9 @@ static void GLAPIENTRY DebugCall(
 		FNA3D_LogWarn(
 			"%s\n\tSource: %s\n\tType: %s\n\tSeverity: %s",
 			message,
-			debugSourceStr[source - GL_DEBUG_SOURCE_API],
-			debugTypeStr[type - GL_DEBUG_TYPE_ERROR],
-			debugSeverityStr[severity - GL_DEBUG_SEVERITY_HIGH]
+			sourceStr,
+			typeStr,
+			severityStr
 		);
 	}
 }
@@ -5623,7 +5661,11 @@ static inline void LoadEntryPoints(
 			NULL,
 			GL_FALSE
 		);
-		renderer->glDebugMessageCallback(DebugCall, NULL);
+		/* GL debug callbacks are opt-in; Mesa triggers fatal FNA log errors otherwise. */
+		if (SDL_GetHint("FNA3D_OPENGL_DEBUG") != NULL)
+		{
+			renderer->glDebugMessageCallback(DebugCall, NULL);
+		}
 	}
 	else
 	{

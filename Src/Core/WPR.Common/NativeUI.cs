@@ -1,8 +1,11 @@
 ﻿using DesktopNotifications;
-using DesktopNotifications.Windows;
 
 #if __ANDROID__
 using DesktopNotifications.Android;
+#elif LINUX_DESKTOP
+using DesktopNotifications.FreeDesktop;
+#else
+using DesktopNotifications.Windows;
 #endif
 
 using System.Runtime.InteropServices;
@@ -12,34 +15,37 @@ namespace WPR.Common
 {
     public static class NativeUI
     {
-        public static INotificationManager NotificationManager { get; set; }
+        public static INotificationManager? NotificationManager { get; set; }
 
-        public static void Initialize(object hostControl = null)
+        public static void Initialize(object? hostControl = null)
         {
-//#if __ANDROID__
-//            NotificationManager = new AndroidNotificationManager((hostControl as Android.Content.Context)!);
-//#else
+#if __ANDROID__
+            NotificationManager = new AndroidNotificationManager((hostControl as Android.Content.Context)!);
+#elif LINUX_DESKTOP
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
             {
-                // FreeDesktopNotificationManager is not available in this build; leave null
+                var manager = new FreeDesktopNotificationManager();
+                NotificationManager = manager;
+                _ = manager.Initialize();
+            }
+            else
+            {
                 NotificationManager = null;
             }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+#else
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 NotificationManager = new WindowsNotificationManager();
             }
             else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
             {
-                // AppleNotificationManager is not available in this build; leave null
                 NotificationManager = null;
             }
             else
             {
-                // Unknown platform
                 NotificationManager = null;
             }
-//#endif
-            //NotificationManager.Initialize();
+#endif
         }
     }
 }

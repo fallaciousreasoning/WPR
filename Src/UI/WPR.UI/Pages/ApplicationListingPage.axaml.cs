@@ -184,6 +184,8 @@ namespace WPR.UI.Pages
             {
 #if __ANDROID__
                 await InstallXapOnAndroidAsync(result[0]);
+#elif LINUX_DESKTOP
+                await InstallXapOnDesktopAsync(result[0]);
 #else
                 await InstallXapWithDialogHostAsync(result[0]);
 #endif
@@ -194,6 +196,49 @@ namespace WPR.UI.Pages
         private async Task InstallXapOnAndroidAsync(IStorageFile file)
         {
             var progress = new MessageBoxUtils.AndroidInstallProgress(Properties.Resources.InstallingApp);
+            progress.Show();
+
+            ViewModel!.CancelSource = new CancellationTokenSource();
+            void OnProgress(int value) => progress.SetProgress(value);
+            ViewModel.InstallationSetProgress += OnProgress;
+
+            using var deleteExistingReg = ViewModel.DeleteExistingAppInteraction!.RegisterHandler(context =>
+                Dispatcher.UIThread.InvokeAsync(async () =>
+                {
+                    Application app = context.Input;
+                    var msgResult = await MessageBoxUtils.GetMessageDialogResult(
+                        title: Properties.Resources.ApplicationAlreadyInstalled,
+                        text: string.Format(Properties.Resources.ApplicationAlreadyInstalledDescription, app.Name),
+                        icon: MessageBox.Avalonia.Enums.Icon.Question,
+                        buttons: MessageBox.Avalonia.Enums.ButtonEnum.YesNo);
+                    context.SetOutput(msgResult == MessageBox.Avalonia.Enums.ButtonResult.Yes);
+                }));
+
+            try
+            {
+                await using var stream = await file.OpenReadAsync();
+                var err = await ViewModel.InstallRequestCommand.Execute(stream);
+
+                string errUserStr = LocaleUtils.GetDisplayName(err);
+                bool failed = err != ApplicationInstallError.None;
+
+                await MessageBoxUtils.GetMessageDialogResult(
+                    title: failed ? Properties.Resources.InstallationFailed : Properties.Resources.InstallationSucceed,
+                    text: errUserStr,
+                    icon: failed ? MessageBox.Avalonia.Enums.Icon.Error : MessageBox.Avalonia.Enums.Icon.Success);
+
+                ViewModel.UpdateApplicationList(ViewModel.SearchText);
+            }
+            finally
+            {
+                ViewModel.InstallationSetProgress -= OnProgress;
+                progress.Dismiss();
+            }
+        }
+#elif LINUX_DESKTOP
+        private async Task InstallXapOnDesktopAsync(IStorageFile file)
+        {
+            var progress = new MessageBoxUtils.DesktopInstallProgress(Properties.Resources.InstallingApp);
             progress.Show();
 
             ViewModel!.CancelSource = new CancellationTokenSource();

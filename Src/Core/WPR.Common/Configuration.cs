@@ -62,11 +62,18 @@ namespace WPR.Common
         public Configuration(string PrivateDataFolder)
         {
             PrivateDataFolderPath = PrivateDataFolder;
+            Directory.CreateDirectory(PrivateDataFolderPath);
 
             try
             {
-                var seralizer = new JsonSerializer();
-                _ConfPrivate = JsonConvert.DeserializeObject<ConfigurationPrivate>(File.ReadAllText(ConfigurationFilePathFull));
+                if (File.Exists(ConfigurationFilePathFull))
+                {
+                    _ConfPrivate = JsonConvert.DeserializeObject<ConfigurationPrivate>(File.ReadAllText(ConfigurationFilePathFull));
+                }
+                else
+                {
+                    _ConfPrivate = new ConfigurationPrivate();
+                }
             } catch (Exception ex)
             {
                 Log.Error(LogCategory.Common, $"Failed to load configuration file with error: {ex}");
@@ -90,6 +97,7 @@ namespace WPR.Common
         }
         public void Save()
         {
+            Directory.CreateDirectory(PrivateDataFolderPath);
             File.WriteAllText(ConfigurationFilePathFull, JsonConvert.SerializeObject(_ConfPrivate));
         }
     }

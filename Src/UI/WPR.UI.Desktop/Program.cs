@@ -20,20 +20,28 @@ namespace WPR.UI.Desktop
         [STAThread]
         public static void Main(string[] args)
         {
+#if LINUX_DESKTOP
+            // OpenGL debug callbacks from Mesa can crash FNA3D; Vulkan is more stable on Linux.
+            Environment.SetEnvironmentVariable("FNA3D_FORCE_DRIVER", "Vulkan");
+#endif
+
             Configuration.Current = new Configuration(Path.Combine(Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData), "WPR"));
 
-            Filesystem.CopyFilesRecursively(Path.Combine(Directory.GetCurrentDirectory(), "Database\\TrueAchievements"),
-                Configuration.Current.DataPath("Database\\TrueAchievements"));
+            Filesystem.CopyFilesRecursively(
+                Path.Combine(Directory.GetCurrentDirectory(), "Database", "TrueAchievements"),
+                Configuration.Current.DataPath(Path.Combine("Database", "TrueAchievements")));
 
-            if (!File.Exists(Configuration.Current.DataPath("Database\\achievements.db")))
+            var achievementsDb = Configuration.Current.DataPath(Path.Combine("Database", "achievements.db"));
+            if (!File.Exists(achievementsDb))
             {
-                File.Copy("Database\\achievements.db", Configuration.Current.DataPath("Database\\achievements.db"));
+                File.Copy(Path.Combine("Database", "achievements.db"), achievementsDb);
             }
 
-            if (!File.Exists(Configuration.Current.DataPath("Database\\applications.db")))
+            var applicationsDb = Configuration.Current.DataPath(Path.Combine("Database", "applications.db"));
+            if (!File.Exists(applicationsDb))
             {
-                File.Copy("Database\\applications.db", Configuration.Current.DataPath("Database\\applications.db"));
+                File.Copy(Path.Combine("Database", "applications.db"), applicationsDb);
             }
 
             NativeUI.Initialize();

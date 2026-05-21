@@ -1,0 +1,6 @@
+<Project>
+  <!-- linux-desktop: build desktop stack as net8.0 only (no Android TFMs / workloads). -->
+  <PropertyGroup Condition="'$(OS)' != 'Windows_NT' and '$(TargetFrameworks)' != '' and !$(MSBuildProjectName.Contains('.Android')) and !$(MSBuildProjectName.StartsWith('Org.')) and !$(MSBuildProjectName.StartsWith('com.'))">
+    <TargetFrameworks>net8.0</TargetFrameworks>
+  </PropertyGroup>
+</Project>

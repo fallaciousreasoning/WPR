@@ -62,6 +62,60 @@ namespace WPR.UI
         }
 #else
         public static Window MainWindow { get; set; }
+
+#if LINUX_DESKTOP
+        public sealed class DesktopInstallProgress
+        {
+            private readonly Window _window;
+            private readonly Views.ProgressView _progressView;
+
+            public DesktopInstallProgress(string title)
+            {
+                _progressView = new Views.ProgressView();
+                _window = new Window
+                {
+                    Title = title,
+                    Content = _progressView,
+                    CanResize = false,
+                    ShowInTaskbar = false,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                    Width = 420,
+                    Height = 140,
+                };
+            }
+
+            public void Show()
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (MainWindow != null)
+                    {
+                        _window.Show(MainWindow);
+                    }
+                    else
+                    {
+                        _window.Show();
+                    }
+                });
+            }
+
+            public void SetProgress(int percent)
+            {
+                Dispatcher.UIThread.Post(() => _progressView.Progress = Math.Clamp(percent, 0, 100));
+            }
+
+            public void Dismiss()
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (_window.IsVisible)
+                    {
+                        _window.Close();
+                    }
+                });
+            }
+        }
+#endif
 #endif
 
         public static Task<MessageBox.Avalonia.Enums.ButtonResult> GetMessageDialogResult(string title,

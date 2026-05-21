@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 		    mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
 		    xmlns:ic="clr-namespace:Projektanker.Icons.Avalonia;assembly=Projektanker.Icons.Avalonia"
+        xmlns:dialogHost="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
         x:Class="WPR.UI.Views.MainWindowDesktop"
         Icon="/Assets/avalonia-logo.ico"
         Title="WPR 0.0.17-alpha"
@@ -12,6 +13,7 @@
 		Background= "Transparent"
 		Name="MainWindow">
 
+	 <dialogHost:DialogHost>
 	 <Panel>
 			<ExperimentalAcrylicBorder IsHitTestVisible="False">
 				<ExperimentalAcrylicBorder.Material>
@@ -70,4 +72,5 @@
 				</TransitioningContentControl>
 			</Grid>
 		</Panel>
+	 </dialogHost:DialogHost>
 </Window>
